@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Márgenes estimados por país — Decathlon</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0f1420;color:#e8ecf4;padding:20px;max-width:1200px;margin:0 auto}
+h1{font-size:1.5rem;margin-bottom:6px}
+h2{font-size:1.1rem;margin:28px 0 10px;color:#9db4ff}
+.sub{color:#9aa7bf;font-size:.9rem;line-height:1.6;margin-bottom:18px}
+.card{background:#1a2135;border:1px solid #2a3350;border-radius:12px;padding:18px;margin-bottom:16px}
+.stats{display:flex;gap:14px;flex-wrap:wrap}
+.stat{flex:1;min-width:160px;background:#141a2c;border-radius:10px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:#ffd479}
+.stat span{font-size:.78rem;color:#9aa7bf}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:7px 8px;border-bottom:1px solid #26304d;text-align:left}
+th{color:#9db4ff;font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.mbar{background:#0f1420;border-radius:6px;height:14px;overflow:hidden;min-width:80px}
+.mfill{height:100%;border-radius:6px}
+.note{font-size:.78rem;color:#8b96ad;margin-top:10px;line-height:1.6}
+footer{color:#8b96ad;font-size:.75rem;margin-top:24px;line-height:1.6}
+</style></head><body>
+<h1>Márgenes estimados por país — ¿qué valida el modelo?</h1>
+<div class="sub">
+Reporte generado sobre <b>751 productos</b> que pasaron el filtro de validación
+(FOB consistente entre países + error de predicción &lt;30%).
+El margen de cada país se calcula producto por producto como:
+<code>margen = precio retail ÷ (FOB estimado × multiplicador de impuestos) − 1</code>.
+FOB estimado = precio ajustado por impuestos del exterior ÷ 1.5 (ancla: margen retail exterior ~50%).
+</div>
+
+<div class="stats">
+<div class="stat"><b>751</b><span>productos validados</span></div>
+<div class="stat"><b>749/751</b><span>productos donde margen AR &gt; exterior</span></div>
+<div class="stat"><b>+131%</b><span>margen mediano AR</span></div>
+<div class="stat"><b>+37–50%</b><span>margen mediano exterior</span></div>
+</div>
+
+<h2>1 · Margen comercial implícito por país (mediana y rango)</h2>
+<div class="card">
+<table><tr><th>País</th><th class="num">n</th><th class="num">Margen mediano</th><th class="num">Rango q25–q75</th><th></th></tr>
+<tr>
+      <td><b>Argentina</b></td><td class="num">751</td>
+      <td class="num"><b>+161%</b></td>
+      <td class="num">+135% – +165%</td>
+      <td><div class="mbar"><div class="mfill" style="width:62%;background:#d0609a"></div></div></td>
+    </tr><tr>
+      <td><b>Brasil</b></td><td class="num">570</td>
+      <td class="num"><b>+37%</b></td>
+      <td class="num">+26% – +37%</td>
+      <td><div class="mbar"><div class="mfill" style="width:14%;background:#5b8def"></div></div></td>
+    </tr><tr>
+      <td><b>Alemania</b></td><td class="num">125</td>
+      <td class="num"><b>+50%</b></td>
+      <td class="num">+49% – +50%</td>
+      <td><div class="mbar"><div class="mfill" style="width:19%;background:#5b8def"></div></div></td>
+    </tr><tr>
+      <td><b>España</b></td><td class="num">118</td>
+      <td class="num"><b>+50%</b></td>
+      <td class="num">+46% – +50%</td>
+      <td><div class="mbar"><div class="mfill" style="width:19%;background:#5b8def"></div></div></td>
+    </tr><tr>
+      <td><b>Francia</b></td><td class="num">82</td>
+      <td class="num"><b>+50%</b></td>
+      <td class="num">+46% – +50%</td>
+      <td><div class="mbar"><div class="mfill" style="width:19%;background:#5b8def"></div></div></td>
+    </tr><tr>
+      <td><b>Chile</b></td><td class="num">79</td>
+      <td class="num"><b>+49%</b></td>
+      <td class="num">+40% – +51%</td>
+      <td><div class="mbar"><div class="mfill" style="width:19%;background:#5b8def"></div></div></td>
+    </tr><tr>
+      <td><b>Eslovaquia</b></td><td class="num">36</td>
+      <td class="num"><b>+53%</b></td>
+      <td class="num">+53% – +57%</td>
+      <td><div class="mbar"><div class="mfill" style="width:20%;background:#5b8def"></div></div></td>
+    </tr><tr>
+      <td><b>Austria</b></td><td class="num">23</td>
+      <td class="num"><b>+60%</b></td>
+      <td class="num">+53% – +67%</td>
+      <td><div class="mbar"><div class="mfill" style="width:23%;background:#5b8def"></div></div></td>
+    </tr><tr>
+      <td><b>Bélgica</b></td><td class="num">13</td>
+      <td class="num"><b>+52%</b></td>
+      <td class="num">+50% – +58%</td>
+      <td><div class="mbar"><div class="mfill" style="width:20%;background:#5b8def"></div></div></td>
+    </tr></table>
+<div class="note">">El margen es sobre el precio después de impuestos de ese país. Argentina queda consistentemente
+por encima del resto — en <b>749 de 751 productos (100%)</b> el margen argentino supera al
+del exterior. Eso no es ruido: es sistemático.</div>
+</div>
+
+<h2>2 · Margen por categoría (AR vs exterior)</h2>
+<div class="card">
+<table><tr><th>Categoría</th><th class="num">n</th><th class="num">Margen AR</th><th class="num">Margen exterior</th><th class="num">Brecha</th></tr>
+<tr><td>Pantalones cortos</td><td class="num">29</td>
+      <td class="num">+142%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+105 pts</td></tr><tr><td>Pantalón</td><td class="num">29</td>
+      <td class="num">+165%</td><td class="num">+28%</td>
+      <td class="num" style="color:#d0609a">+137 pts</td></tr><tr><td>Chaqueta</td><td class="num">27</td>
+      <td class="num">+162%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+125 pts</td></tr><tr><td>Zapatillas</td><td class="num">25</td>
+      <td class="num">+144%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+107 pts</td></tr><tr><td>Prenda interior de arriba</td><td class="num">18</td>
+      <td class="num">+154%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+116 pts</td></tr><tr><td>Calcetines</td><td class="num">17</td>
+      <td class="num">+165%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+128 pts</td></tr><tr><td>Gorro de baño</td><td class="num">16</td>
+      <td class="num">+145%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+107 pts</td></tr><tr><td>Bañador</td><td class="num">16</td>
+      <td class="num">+165%</td><td class="num">+32%</td>
+      <td class="num" style="color:#d0609a">+133 pts</td></tr><tr><td>Casco</td><td class="num">15</td>
+      <td class="num">+152%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+115 pts</td></tr><tr><td>Camiseta</td><td class="num">15</td>
+      <td class="num">+154%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+117 pts</td></tr><tr><td>Mochila</td><td class="num">13</td>
+      <td class="num">+149%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+112 pts</td></tr><tr><td>Gafas submarinismo - natación</td><td class="num">13</td>
+      <td class="num">+165%</td><td class="num">+33%</td>
+      <td class="num" style="color:#d0609a">+132 pts</td></tr><tr><td>Forro polar</td><td class="num">12</td>
+      <td class="num">+141%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+104 pts</td></tr><tr><td>Toalla</td><td class="num">12</td>
+      <td class="num">+165%</td><td class="num">+28%</td>
+      <td class="num" style="color:#d0609a">+137 pts</td></tr><tr><td>Gorro</td><td class="num">11</td>
+      <td class="num">+165%</td><td class="num">+28%</td>
+      <td class="num" style="color:#d0609a">+137 pts</td></tr><tr><td>Gorra</td><td class="num">10</td>
+      <td class="num">+165%</td><td class="num">+24%</td>
+      <td class="num" style="color:#d0609a">+141 pts</td></tr><tr><td>Bolsa impermeable</td><td class="num">10</td>
+      <td class="num">+163%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+126 pts</td></tr><tr><td>Top</td><td class="num">9</td>
+      <td class="num">+136%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+99 pts</td></tr><tr><td>Guantes</td><td class="num">9</td>
+      <td class="num">+165%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+128 pts</td></tr><tr><td>Balón de fútbol</td><td class="num">9</td>
+      <td class="num">+160%</td><td class="num">+37%</td>
+      <td class="num" style="color:#d0609a">+123 pts</td></tr></table>
+<div class="note">Categorías con ≥5 productos validados. La brecha en puntos porcentuales muestra cuánto
+más margen aplica AR sobre el exterior en cada rubro.</div>
+</div>
+
+<h2>3 · Productos con mayor brecha de margen AR vs exterior</h2>
+<div class="card">
+<div style="overflow-x:auto"><table>
+<tr><th>Producto</th><th class="num">Argentina</th><th class="num">Brasil</th><th class="num">Chile</th><th class="num">Alemania</th><th class="num">España</th><th class="num">Francia</th><th class="num">Suiza</th><th class="num">Austria</th><th class="num">Eslovaquia</th><th class="num">Bélgica</th><th class="num">Brecha</th></tr>
+<tr><td style="max-width:300px">ARO SOFT<br><span style="font-size:.7rem;color:#8b96ad">Disco volador</span></td><td class='num'>+212%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>+50%</td><td class='num'>+50%</td><td class='num'>+50%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>+60%</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+162 pts</td></tr><tr><td style="max-width:300px">PARKA ACOLCHADA SINTÉTICA CON GORRO SENDERISMO MUJER MT100<br><span style="font-size:.7rem;color:#8b96ad">Chaqueta acolchada</span></td><td class='num'>+165%</td><td class='num'>+9%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+156 pts</td></tr><tr><td style="max-width:300px">GORRO SKI<br><span style="font-size:.7rem;color:#8b96ad">Gorro</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">GORRO SKI<br><span style="font-size:.7rem;color:#8b96ad">Gorro</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">TRAJE DE BAÑO BÓXER BEBÉ<br><span style="font-size:.7rem;color:#8b96ad">Bañador</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">POLERA FITNESS HOMBRE 100 SPORTEE ALGODÓN<br><span style="font-size:.7rem;color:#8b96ad">Camiseta</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">JOCKEY ANTI-UV BEBÉ<br><span style="font-size:.7rem;color:#8b96ad">Gorra</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">JOCKEY ANTI-UV BEBÉ<br><span style="font-size:.7rem;color:#8b96ad">Gorra</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">GORRO RUNNING SIN COSTURAS ADULTO KIPRUN NEGRO<br><span style="font-size:.7rem;color:#8b96ad">Gorro</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">MASAJEADOR MANUAL ROLL ON V2<br><span style="font-size:.7rem;color:#8b96ad">Masajeador manual</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">Pelota de Vóley Playa Classic BV100 N° 5<br><span style="font-size:.7rem;color:#8b96ad">Balón</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">Pelota de Vóley Playa Classic BV100 N° 5<br><span style="font-size:.7rem;color:#8b96ad">Balón</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">Campera de Polar Trekking NH900 Quechua Niños<br><span style="font-size:.7rem;color:#8b96ad">Forro polar</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">GUANTES FITNESS TRANSPIRABLES RESISTENTES<br><span style="font-size:.7rem;color:#8b96ad">Guantes</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">POLERA DE FÚTBOL ADULTO VIRALTO DOPE<br><span style="font-size:.7rem;color:#8b96ad">Maillot manga corta</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">POLERA DE FÚTBOL ADULTO VIRALTO DOPE<br><span style="font-size:.7rem;color:#8b96ad">Maillot manga corta</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">Top Deportivo Mujer con Cierre Sujeción Alta<br><span style="font-size:.7rem;color:#8b96ad">Top</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">Top Deportivo Mujer con Cierre Sujeción Alta<br><span style="font-size:.7rem;color:#8b96ad">Top</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">PARAGUAS UV UPF50+ PROFILTER 125 CM<br><span style="font-size:.7rem;color:#8b96ad">Paraguas</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">SHORT RUNNING HOMBRE DRY+<br><span style="font-size:.7rem;color:#8b96ad">Pantalones cortos</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">PANTALÓN FITNESS HOMBRE CORTE REGULAR TRANSPIRABLE<br><span style="font-size:.7rem;color:#8b96ad">Pantalón</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">PANTALÓN FITNESS HOMBRE CORTE REGULAR TRANSPIRABLE<br><span style="font-size:.7rem;color:#8b96ad">Pantalón</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">PANTALÓN FITNESS HOMBRE CORTE REGULAR TRANSPIRABLE<br><span style="font-size:.7rem;color:#8b96ad">Pantalón</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">CALZA DE POLAR DE SENDERISMO MUJER MH100<br><span style="font-size:.7rem;color:#8b96ad">Mallas</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">PRIMERA CAPA DE POLAR DE SENDERISMO HOMBRE MH100 NEGRO<br><span style="font-size:.7rem;color:#8b96ad">Leggings</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">TOALLA MICROFIBRA TALLA L 130 X 80 CM ACANALADA<br><span style="font-size:.7rem;color:#8b96ad">Toalla</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">Musculosa de Running 500 Mujer<br><span style="font-size:.7rem;color:#8b96ad">Top</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">CALZAS BIKER FITNESS MUJER NEGRO ULTRA<br><span style="font-size:.7rem;color:#8b96ad">Pantalones cortos</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+155 pts</td></tr><tr><td style="max-width:300px">CALCETINES DE RUNNING KIPRUN RUN900<br><span style="font-size:.7rem;color:#8b96ad">Calcetines</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+154 pts</td></tr><tr><td style="max-width:300px">BOMBÍN MANUAL KAYAK BAJA PRESIÓN 1-8 PSI DOBLE ACCIÓN 2 X 2,<br><span style="font-size:.7rem;color:#8b96ad">Bomba</span></td><td class='num'>+165%</td><td class='num'>+11%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+154 pts</td></tr><tr><td style="max-width:300px">KIT DE ESTABILIDAD PATINES INFANTIL PLAY<br><span style="font-size:.7rem;color:#8b96ad">Tornillo</span></td><td class='num'>+165%</td><td class='num'>+10%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+154 pts</td></tr><tr><td style="max-width:300px">PANTALÓN DE SENDERISMO HOMBRE MH500<br><span style="font-size:.7rem;color:#8b96ad">Pantalón</span></td><td class='num'>+165%</td><td class='num'>+11%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+154 pts</td></tr><tr><td style="max-width:300px">PANTALÓN DE SENDERISMO HOMBRE MH500<br><span style="font-size:.7rem;color:#8b96ad">Pantalón</span></td><td class='num'>+165%</td><td class='num'>+11%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+154 pts</td></tr><tr><td style="max-width:300px">CHAQUETA NIÑOS NH500<br><span style="font-size:.7rem;color:#8b96ad">Chaqueta</span></td><td class='num'>+165%</td><td class='num'>+11%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+154 pts</td></tr><tr><td style="max-width:300px">PINZA NARIZ NATACIÓN<br><span style="font-size:.7rem;color:#8b96ad">Pinza de nariz</span></td><td class='num'>+165%</td><td class='num'>+11%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+154 pts</td></tr><tr><td style="max-width:300px">CALZAS YOGA MUJER TIRO ALTO<br><span style="font-size:.7rem;color:#8b96ad">Malla pirata</span></td><td class='num'>+165%</td><td class='num'>+12%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+153 pts</td></tr><tr><td style="max-width:300px">1  BASTÓN ULTRA COMPACTO DE SENDERISMO - MT900 NEGRO<br><span style="font-size:.7rem;color:#8b96ad">Bastón de travesía</span></td><td class='num'>+165%</td><td class='num'>+12%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+153 pts</td></tr><tr><td style="max-width:300px">Antiparras de Natación Competencia Cristales Espejados<br><span style="font-size:.7rem;color:#8b96ad">Gafas submarinismo - natación</span></td><td class='num'>+165%</td><td class='num'>+12%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+153 pts</td></tr><tr><td style="max-width:300px">TRAJE DE BAÑO BEBÉ NIÑA RAYAS FALDA<br><span style="font-size:.7rem;color:#8b96ad">Bañador</span></td><td class='num'>+165%</td><td class='num'>+12%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+153 pts</td></tr><tr><td style="max-width:300px">LEOTARDO CON FALDA BALLET NIÑA<br><span style="font-size:.7rem;color:#8b96ad">Leotardo ; malla ; maillot</span></td><td class='num'>+165%</td><td class='num'>+12%</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>
+      <td class="num" style="color:#ffd479">+153 pts</td></tr></table></div>
+<div class="note">Margen implícito por país para los 40 productos donde AR más se diferencia del exterior.
+"—" = el país no tiene precio publicado para ese producto.</div>
+</div>
+
+<footer>
+Datos: precios públicos Decathlon AR/BR/CL/EU + tasas_pi.json. Método: modelo
+retail = FOB × impuestos × (1+margen), estimado por producto y calibrado por país.
+El margen exterior ~50% es un ancla de experiencia (no dato público de Decathlon);
+si el margen real del exterior es distinto, todos los márgenes se mueven juntos
+pero <b>la brecha relativa AR vs exterior se mantiene</b>.
+Tributos: verificaciones externas (Dec. 236/2025 AR, Aduanas CL, TEC/PIS/COFINS/ICMS/AFRMM BR).
+</footer>
+</body></html>
