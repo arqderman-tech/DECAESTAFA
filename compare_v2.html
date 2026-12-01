@@ -199,6 +199,13 @@ h1{font-size:30px}
   <div class="scan-head"><b>Apuntá al código de barras de la etiqueta</b>
     <button onclick="stopScan()">✕ cerrar</button></div>
   <div id="reader"></div>
+  <div style="margin-top:10px;display:flex;gap:8px;justify-content:center">
+    <button onclick="captureAndDecode()" style="flex:1;padding:10px;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer">📸 Capturar frame</button>
+    <label style="flex:1;padding:10px;background:#444;color:#fff;border:none;border-radius:6px;cursor:pointer;text-align:center;display:block">
+      📁 Subir foto
+      <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(event)">
+    </label>
+  </div>
 </div>
 <div id="scan-result"></div>
 
@@ -474,6 +481,38 @@ function onDecoded(t){
   const d=eanIndex()[code];
   setTimeout(()=>{scanLock=false},2500);
   if(d) showScanResult(d,code); else showScanNotFound(code);
+}
+async function captureAndDecode(){
+  if(!qr) return;
+  scannerState.isScanning=false;
+  if(scanLoop) cancelAnimationFrame(scanLoop);
+  try{
+    const canvas=await qr.getCaptureCanvas();
+    if(canvas){
+      const code=await tryDecode(canvas);
+      if(code&&code.length>=6) onDecoded(code);
+      else{ scannerState.isScanning=true; detectionLoop(); alert('No se detectó ningún código en la imagen capturada'); }
+    }
+  }catch(e){ scannerState.isScanning=true; detectionLoop(); alert('Error al capturar: '+e.message)}
+}
+function handleFileUpload(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=async(e=>{
+    const img=new Image();
+    img.onload=async()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=img.width; canvas.height=img.height;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0);
+      const code=await tryDecode(canvas);
+      if(code&&code.length>=6) onDecoded(code);
+      else alert('No se detectó ningún código en la imagen');
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 function showScanNotFound(code){
   document.getElementById('scan-result').innerHTML=
