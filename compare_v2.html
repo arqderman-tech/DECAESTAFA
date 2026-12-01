@@ -486,19 +486,7 @@ function showScanResult(d,code){
     const cls=p==='AR'?'ar':(ch&&p===ch.k?'min':'');
     return '<span class="pill '+cls+'"><span class="fl">'+fl(p)+'</span><span>'+p+' '+fmt(d.p[p])+(d.l&&d.l[p]?'<br><span style="font-size:9px;color:var(--muted)">'+d.l[p]+'</span>':'')+'</span></span>';
   }).join('');
-  const gap=(ch?(over?'<div class="gapfill" style="left:0;width:'+pos(ch.v)+'%"></div><div class="gapover" style="left:'+pos(ch.v)+'%;width:'+(pos(ar)-pos(ch.v))+'%"></div>':'<div class="gapfill" style="left:0;width:'+pos(ar)+'%;background:var(--ok)"></div>'):'')+
-    (ch?'<div class="gaptick" style="left:'+pos(ch.v)+'%" data-l="'+ch.k+' '+fmt(ch.v)+'"></div><img class="tickflag" style="left:calc('+pos(ch.v)+'% - 10px)" src="https://flagcdn.com/w20/'+FC[ch.k]+'.png" alt="'+ch.k+'">':'');
-  const vj=v?'<div class="verdict '+v.cls+'"><span>'+v.big+'</span><span class="vsub">'+v.sub+'</span></div>':'';
-  document.getElementById('scan-result').innerHTML=
-   '<div class="card scan-card"><div class="card-head">'+
-   (d.foto?'<img class="thumb" src="'+d.foto+'" onerror="this.style.display=\'none\'">':'')+
-   '<div><div class="prod-name">'+d.n+'</div><div class="prod-cat">'+d.c+' · EAN '+code+'</div></div>'+
-   '<span class="badge '+(over?'hot':'cool')+'">'+(ch?(over?'+'+d.dif.toFixed(0)+'% vs '+ch.k:'AR más barato'):'solo AR')+'</span></div>'+
-   vj+
-   '<div class="price-row"><div class="ar-block"><div class="tag">'+fl('AR')+' ARGENTINA</div><div class="price">'+fmt(ar)+'</div><div class="local">'+((d.l&&d.l.AR)||'')+'</div></div>'+
-   '<div class="gapwrap"><div class="gaptrack"></div>'+gap+'</div>'+
-   '<div class="ext-block">'+(ch?(ar<=ch.v?'<div class="etag">'+fl('AR')+' ARGENTINA</div><div class="eprice">'+fmt(ar)+'</div><div class="elocal">'+((d.l&&d.l.AR)||'')+'</div>':'<div class="etag">'+fl(ch.k)+' '+ch.k+'</div><div class="eprice">'+fmt(ch.v)+'</div><div class="elocal">'+((d.l&&d.l[ch.k])||'')+'</div>'):'<div class="etag">—</div>')+'</div></div>'+
-   '<div class="detail" style="display:block"><div class="detail-grid">'+pills+'</div>'+fiscalHTML(d)+'</div></div>';
+  document.getElementById('scan-result').innerHTML='<div class="card scan-card"><div class="verdict carro">Función de escaneo en mantenimiento</div><p style="color:var(--muted);font-size:13px">Usá el buscador con el SKU o modelo del producto.</p></div>';
   document.getElementById('scan-result').scrollIntoView({behavior:'smooth'});
 }
 
