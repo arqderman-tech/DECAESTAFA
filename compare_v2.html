@@ -429,11 +429,13 @@ function stopScan(){
 }
 function onDecoded(t){
   const code=normalizeCode(t);
-  console.log('Codigo leido:', t, '-> normalizado:', code);
+  // log visible en pantalla para debug
+  const debugDiv=document.getElementById('scan-debug')||(()=>{const d=document.createElement('div');d.id='scan-debug';d.style.cssText='position:fixed;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.85);color:#0f0;padding:10px;font-family:monospace;font-size:11px;z-index:9999;border-radius:8px';document.body.appendChild(d);return d})();
+  debugDiv.innerHTML='Codigo leido: '+t+'<br>Normalizado: '+code;
   if(scanLock||code.length<6) return; scanLock=true;
   stopScan();
   const d=eanIndex()[code];
-  console.log('Busqueda en indice:', code, '->', d?'encontrado':'no encontrado');
+  debugDiv.innerHTML+='<br>Busqueda: '+code+' -> '+(d?'ENCONTRADO':'no encontrado');
   setTimeout(()=>{scanLock=false},2500);
   if(d) showScanResult(d,code); else showScanNotFound(code);
 }
