@@ -368,7 +368,11 @@ async function startScan(){
 }
 function stopScan(){ if(qr) qr.stop().catch(()=>{}); document.getElementById('scanner').style.display='none'; }
 function onDecoded(t){
-  const code=String(t).replace(/\D/g,'');
+  let code=String(t).replace(/\D/g,'');
+  // GTIN de 14 digitos (formato GS1-128 de etiquetas Decathlon) -> tomar solo los primeros 14
+  if(code.length>=14) code=code.slice(0,14);
+  // GTIN de 14 -> EAN de 13 quitando el 0 inicial
+  if(code.length===14 && code.startsWith('0')) code=code.slice(1);
   if(scanLock||code.length<6) return; scanLock=true;
   stopScan();
   const d=eanIndex()[code];
