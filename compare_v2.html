@@ -7,8 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://unpkg.com/@zxing/library@0.20.0/dist/zxing.min.js"></script>
-<script src="https://unpkg.com/quagga@0.12.1/dist/quagga.min.js"></script>
 <style>
 :root{
   --paper:#F4F1E8; --card:#FBFAF5; --ink:#1C1A13; --muted:#77725F;
@@ -363,7 +361,7 @@ function render(){
   }).join('')||'<p style="padding:30px;text-align:center;color:var(--muted)">Sin resultados</p>';
 }
 
-/* ---------- escaner de etiqueta (EAN/SKU/GTIN-14) - multi-engine ---------- */
+/* ---------- escaner de etiqueta (EAN/SKU/GTIN-14) - nativo + BarcodeDetector ---------- */
 let qr=null, scanLock=false, scanLoop=null, barcodeDetector=null;
 const scannerState={isScanning:false,lastScannedCode:null,lastScannedAt:0,cameras:[],selectedCameraId:null,html5QrCode:null};
 async function initBarcodeDetector(){
@@ -387,53 +385,8 @@ async function decodeWithBarcodeDetector(source){
   }catch(e){}
   return null;
 }
-function decodeCanvasWithZXing(canvas){
-  if(!window.ZXing) return null;
-  try{
-    const hints=new Map();
-    if(window.ZXing.DecodeHintType&&window.ZXing.BarcodeFormat){
-      hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS,[window.ZXing.BarcodeFormat.EAN_13,window.ZXing.BarcodeFormat.EAN_8,window.ZXing.BarcodeFormat.UPC_A,window.ZXing.BarcodeFormat.UPC_E,window.ZXing.BarcodeFormat.CODE_128,window.ZXing.BarcodeFormat.CODE_39,window.ZXing.BarcodeFormat.ITF,window.ZXing.BarcodeFormat.QR_CODE]);
-      hints.set(window.ZXing.DecodeHintType.TRY_HARDER,true);
-    }
-    const lum=new window.ZXing.HTMLCanvasElementLuminanceSource(canvas);
-    try{
-      const bitmap=new window.ZXing.BinaryBitmap(new window.ZXing.GlobalHistogramBinarizer(lum));
-      const reader=new window.ZXing.MultiFormatReader();
-      const res=reader.decode(bitmap,hints);
-      if(res&&res.getText()) return normalizeCode(res.getText());
-    }catch(e){}
-    try{
-      const bitmap=new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(lum));
-      const reader=new window.ZXing.MultiFormatReader();
-      const res=reader.decode(bitmap,hints);
-      if(res&&res.getText()) return normalizeCode(res.getText());
-    }catch(e){}
-  }catch(err){}
-  return null;
-}
-function decodeCanvasWithQuagga(canvas){
-  if(!window.Quagga) return Promise.resolve(null);
-  return new Promise(resolve=>{
-    try{
-      const dataUrl=canvas.toDataURL('image/jpeg',0.88);
-      window.Quagga.decodeSingle({
-        src:dataUrl,numOfWorkers:0,inputStream:{size:Math.max(canvas.width,800)},
-        decoder:{readers:["ean_reader","ean_8_reader","upc_reader","upc_e_reader","code_128_reader","code_39_reader"],multiple:false},
-        locator:{patchSize:"medium",halfSample:false}
-      },result=>{
-        if(result&&result.codeResult&&result.codeResult.code) resolve(normalizeCode(result.codeResult.code));
-        else resolve(null);
-      },()=>resolve(null));
-    }catch(e){resolve(null)}
-  });
-}
 async function tryDecode(canvas){
-  const bd=await decodeWithBarcodeDetector(canvas);
-  if(bd) return bd;
-  const zx=decodeCanvasWithZXing(canvas);
-  if(zx) return zx;
-  const qu=await decodeCanvasWithQuagga(canvas);
-  return qu;
+  return await decodeWithBarcodeDetector(canvas);
 }
 async function detectionLoop(){
   if(!qr||!scannerState.isScanning) return;
