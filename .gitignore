@@ -1,7 +1,9 @@
 ﻿_*.py
+*.py
 _sc_index.html
 *.log
 __pycache__/
 *.bak
 nul
 mockup_compare.html
+decathlon.db

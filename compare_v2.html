@@ -242,7 +242,9 @@ let visibles=50;
    IIBB 3%, TNA 45%, recupero créditos 90% (IVA 90d / Gan 270d / IIBB 75d),
    gastos US$700/1000u. Margen = residual que iguala el retail real. */
 function analisis(d){
-  const fob=d.fob||0, ar=d.p.AR||0;
+  let fob=d.fob||0;
+  if(!fob){const ch=extCheapest(d);fob=ch?ch.v/1.5:0} // proxy: retail exterior / 1.5
+  const ar=d.p.AR||0;
   const fleteUsd=fob*0.10, cif=fob+fleteUsd;
   const trib=cif*(0.20+0.025), b1=cif+trib;
   const iv=b1*0.21, ivd=b1*0.20, ga=b1*0.06, ib=b1*0.03;
@@ -261,8 +263,8 @@ function analisis(d){
   return {segs,margenEff,margenUsd,costoUnit,ar};
 }
 function fiscalHTML(d){
-  if(!d.fob) return ''; // sin FOB validado no hay analisis fiscal
-  const a=analisis(d); if(!a||!a.ar) return '';
+  const a=analisis(d); if(!a||!a.ar||(!d.fob&&!extCheapest(d))) return '';
+  const fobTag=d.fob?'':' <span style="color:var(--muted);font-weight:400">(FOB estimado)</span>';
   const tot=a.ar||1;
   const bar=a.segs.map(s=>`<div style="width:${Math.max(0.4,s[1]/tot*100)}%;background:${s[2]}"></div>`).join('');
   const leg=a.segs.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} ${FMT0(s[1])} · ${(s[1]/tot*100).toFixed(1)}%</span>`).join('');
@@ -275,7 +277,7 @@ function fiscalHTML(d){
     <span class="mg"><b>Margen</b> ${pct(7).toFixed(0)}%</span>
   </div>`;
   return `<div class="fiscal">
-    <h4>Análisis fiscal — Argentina (importador inscripto)</h4>
+    <h4>Análisis fiscal — Argentina (importador inscripto)${fobTag}</h4>
     <div class="fiscal-top">
       <div class="margen-big">+${(a.margenEff*100).toFixed(0)}%<small>margen comercial · ${FMT0(a.margenUsd)}</small></div>
       <div class="compbar">
