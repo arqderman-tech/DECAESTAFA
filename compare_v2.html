@@ -429,9 +429,11 @@ function stopScan(){
 }
 function onDecoded(t){
   const code=normalizeCode(t);
+  console.log('Codigo leido:', t, '-> normalizado:', code);
   if(scanLock||code.length<6) return; scanLock=true;
   stopScan();
   const d=eanIndex()[code];
+  console.log('Busqueda en indice:', code, '->', d?'encontrado':'no encontrado');
   setTimeout(()=>{scanLock=false},2500);
   if(d) showScanResult(d,code); else showScanNotFound(code);
 }
