@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://unpkg.com/@zxing/library@0.20.0/dist/zxing.min.js"></script>
+<script src="https://unpkg.com/quagga@0.12.1/dist/quagga.min.js"></script>
 <style>
 :root{
   --paper:#F4F1E8; --card:#FBFAF5; --ink:#1C1A13; --muted:#77725F;
@@ -354,8 +356,89 @@ function render(){
   }).join('')||'<p style="padding:30px;text-align:center;color:var(--muted)">Sin resultados</p>';
 }
 
-/* ---------- escaner de etiqueta (EAN) ---------- */
-let qr=null, scanLock=false;
+/* ---------- escaner de etiqueta (EAN/SKU/GTIN-14) - multi-engine ---------- */
+let qr=null, scanLock=false, scanLoop=null, barcodeDetector=null;
+const scannerState={isScanning:false,lastScannedCode:null,lastScannedAt:0,cameras:[],selectedCameraId:null,html5QrCode:null};
+async function initBarcodeDetector(){
+  if(!('BarcodeDetector' in window)) return null;
+  try{
+    barcodeDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
+    return barcodeDetector;
+  }catch(e){return null}
+}
+function normalizeCode(raw){
+  let code=String(raw).replace(/\D/g,'');
+  if(code.length>=14) code=code.slice(0,14);
+  if(code.length===14 && code.startsWith('0')) code=code.slice(1);
+  return code;
+}
+async function decodeWithBarcodeDetector(source){
+  if(!barcodeDetector) return null;
+  try{
+    const results=await barcodeDetector.detect(source);
+    if(results&&results.length>0&&results[0].rawValue) return normalizeCode(results[0].rawValue);
+  }catch(e){}
+  return null;
+}
+function decodeCanvasWithZXing(canvas){
+  if(!window.ZXing) return null;
+  try{
+    const hints=new Map();
+    if(window.ZXing.DecodeHintType&&window.ZXing.BarcodeFormat){
+      hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS,[window.ZXing.BarcodeFormat.EAN_13,window.ZXing.BarcodeFormat.EAN_8,window.ZXing.BarcodeFormat.UPC_A,window.ZXing.BarcodeFormat.UPC_E,window.ZXing.BarcodeFormat.CODE_128,window.ZXing.BarcodeFormat.CODE_39,window.ZXing.BarcodeFormat.ITF,window.ZXing.BarcodeFormat.QR_CODE]);
+      hints.set(window.ZXing.DecodeHintType.TRY_HARDER,true);
+    }
+    const lum=new window.ZXing.HTMLCanvasElementLuminanceSource(canvas);
+    try{
+      const bitmap=new window.ZXing.BinaryBitmap(new window.ZXing.GlobalHistogramBinarizer(lum));
+      const reader=new window.ZXing.MultiFormatReader();
+      const res=reader.decode(bitmap,hints);
+      if(res&&res.getText()) return normalizeCode(res.getText());
+    }catch(e){}
+    try{
+      const bitmap=new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(lum));
+      const reader=new window.ZXing.MultiFormatReader();
+      const res=reader.decode(bitmap,hints);
+      if(res&&res.getText()) return normalizeCode(res.getText());
+    }catch(e){}
+  }catch(err){}
+  return null;
+}
+function decodeCanvasWithQuagga(canvas){
+  if(!window.Quagga) return Promise.resolve(null);
+  return new Promise(resolve=>{
+    try{
+      const dataUrl=canvas.toDataURL('image/jpeg',0.88);
+      window.Quagga.decodeSingle({
+        src:dataUrl,numOfWorkers:0,inputStream:{size:Math.max(canvas.width,800)},
+        decoder:{readers:["ean_reader","ean_8_reader","upc_reader","upc_e_reader","code_128_reader","code_39_reader"],multiple:false},
+        locator:{patchSize:"medium",halfSample:false}
+      },result=>{
+        if(result&&result.codeResult&&result.codeResult.code) resolve(normalizeCode(result.codeResult.code));
+        else resolve(null);
+      },()=>resolve(null));
+    }catch(e){resolve(null)}
+  });
+}
+async function tryDecode(canvas){
+  const bd=await decodeWithBarcodeDetector(canvas);
+  if(bd) return bd;
+  const zx=decodeCanvasWithZXing(canvas);
+  if(zx) return zx;
+  const qu=await decodeCanvasWithQuagga(canvas);
+  return qu;
+}
+async function detectionLoop(){
+  if(!qr||!scannerState.isScanning) return;
+  try{
+    const canvas=await qr.getCaptureCanvas();
+    if(canvas){
+      const code=await tryDecode(canvas);
+      if(code&&code.length>=6) onDecoded(code);
+    }
+  }catch(e){}
+  if(scannerState.isScanning) scanLoop=requestAnimationFrame(detectionLoop);
+}
 function eanIndex(){
   if(!window._ean){window._ean={};DATA.forEach(d=>{
     const codes=[d.ean,...(d.skus||[])].filter(Boolean);
@@ -367,21 +450,25 @@ async function startScan(){
   const box=document.getElementById('scanner');
   box.style.display='block'; box.scrollIntoView({behavior:'smooth'});
   if(!window.Html5Qrcode){alert('No se pudo cargar el motor de escaneo (sin internet)');return}
-  if(!qr) qr=new Html5Qrcode('reader',{verbose:false});
+  await initBarcodeDetector();
+  if(!qr) qr=new Html5Qrcode('reader',{verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true},formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.QR_CODE]});
   try{
-    await qr.start({facingMode:'environment'},{fps:15},onDecoded,()=>{});
+    await qr.start({facingMode:'environment'},{fps:20},onDecoded,()=>{});
   }catch(e){
     try{ await qr.start({facingMode:'user'},{fps:15},onDecoded,()=>{}); }
     catch(e2){ box.innerHTML='<p style="color:#f88;padding:20px;text-align:center">No se pudo abrir la cámara: '+e2.message+'</p>'; }
   }
+  scannerState.isScanning=true;
+  detectionLoop();
 }
-function stopScan(){ if(qr) qr.stop().catch(()=>{}); document.getElementById('scanner').style.display='none'; }
+function stopScan(){
+  scannerState.isScanning=false;
+  if(scanLoop) cancelAnimationFrame(scanLoop);
+  if(qr) qr.stop().catch(()=>{});
+  document.getElementById('scanner').style.display='none';
+}
 function onDecoded(t){
-  let code=String(t).replace(/\D/g,'');
-  // GTIN de 14 digitos (formato GS1-128 de etiquetas Decathlon) -> tomar solo los primeros 14
-  if(code.length>=14) code=code.slice(0,14);
-  // GTIN de 14 -> EAN de 13 quitando el 0 inicial
-  if(code.length===14 && code.startsWith('0')) code=code.slice(1);
+  const code=normalizeCode(t);
   if(scanLock||code.length<6) return; scanLock=true;
   stopScan();
   const d=eanIndex()[code];
