@@ -464,7 +464,7 @@ function handleFileUpload(event){
       else alert('No se detectó ningún código en la imagen');
     };
     img.src=e.target.result;
-  };
+  });
   reader.readAsDataURL(file);
 }
 function showScanNotFound(code){
