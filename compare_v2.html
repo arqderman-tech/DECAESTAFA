@@ -163,7 +163,7 @@ h1{font-size:30px}
   <div class="brand"><img class="logo" src="decarisimo_transparente.png" alt="Decarisimo"></div>
   <div class="kicker">Decathlon · comparación de precios · USD</div>
   <h1>¿Cuánto más paga<br><em>Argentina</em> que el mundo?</h1>
-  <p class="head-sub">1413 productos comparables en 15 países. La barra muestra el precio argentino contra el exterior más barato: el tramo rayado es el sobreprecio.</p>
+  <p class="head-sub">1413 productos comparables en 15 países. La barra muestra el precio argentino contra el exterior más barato: el tramo rayado es el sobreprecio. · <a href="catalogo_ar.html" style="color:var(--ar);font-weight:600">Ver catálogo completo de Argentina (4.000 productos) →</a></p>
   <div class="stats">
     <div class="stat"><div class="v">1.413</div><div class="k">productos comparables</div></div>
     <div class="stat hot"><div class="v">+110<small>%</small></div><div class="k">diferencial promedio</div></div>
@@ -213,7 +213,7 @@ h1{font-size:30px}
   <button class="btn-more" id="more" onclick="verMas()">Ver más</button>
   <button class="btn-all" id="all" onclick="verTodos()">Ver toda la lista</button>
 </div>
-<p class="hint">click en un producto para ver precios por país y análisis fiscal · precios públicos · solo informativo</p>
+<p class="hint">click en un producto para ver precios por país y análisis fiscal · precios públicos · solo informativo · <a href="catalogo_ar.html" style="color:var(--ar)">catálogo completo AR →</a></p>
 </div>
 
 <script>
@@ -386,7 +386,10 @@ async function decodeWithBarcodeDetector(source){
   return null;
 }
 async function tryDecode(canvas){
-  return await decodeWithBarcodeDetector(canvas);
+  // Para captura manual, intentamos BarcodeDetector si está disponible
+  const bd=await decodeWithBarcodeDetector(canvas);
+  if(bd) return bd;
+  return null;
 }
 async function detectionLoop(){
   if(!qr||!scannerState.isScanning) return;
@@ -449,8 +452,11 @@ async function captureAndDecode(){
       const code=await tryDecode(canvas);
       if(code&&code.length>=6) onDecoded(code);
       else{ scannerState.isScanning=true; detectionLoop(); alert('No se detectó ningún código en la imagen capturada'); }
-    }
-  }catch(e){ scannerState.isScanning=true; detectionLoop(); alert('Error al capturar: '+e.message)}
+    }else{ scannerState.isScanning=true; detectionLoop(); alert('No se pudo capturar el frame'); }
+  }catch(e){
+    scannerState.isScanning=true; detectionLoop();
+    alert('Error al capturar: '+e.message+'\n\nHtml5Qrcode: '+(window.Html5Qrcode?'OK':'NO CARGADO')+'\nBarcodeDetector: '+('BarcodeDetector' in window?'OK':'NO DISPONIBLE'));
+  }
 }
 function handleFileUpload(event){
   const file=event.target.files[0];
