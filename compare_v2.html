@@ -519,6 +519,8 @@ document.getElementById('chips').innerHTML=Paises.map(p=>
 document.getElementById('q').addEventListener('input',()=>{visibles=50;render();});
 document.getElementById('sort').addEventListener('change',e=>{if(e.target.value==='none')shuffle(DATA);visibles=50;render();});
 document.getElementById('rango').addEventListener('change',()=>{visibles=50;render();});
+const qp=new URLSearchParams(location.search).get('q');
+if(qp){document.getElementById('q').value=qp;}
 render();
 </script>
 </body>

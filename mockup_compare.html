@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup — Decathlon AR vs Mundo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{
+  --paper:#F4F1E8; --card:#FBFAF5; --ink:#1C1A13; --muted:#77725F;
+  --line:#DFDACB; --ar:#1D4E89; --gap:#C93A22; --ok:#2E7D4F;
+  --chip:#EFEBDF;
+  --disp:"Archivo",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--disp);font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+
+/* ---------- header ---------- */
+header{padding:44px 0 28px;border-bottom:2px solid var(--ink)}
+.brand{margin-bottom:14px}
+.logo{height:44px;width:auto;display:block}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.02;margin:10px 0 6px}
+h1 em{font-style:normal;color:var(--gap)}
+.head-sub{color:var(--muted);max-width:60ch;line-height:1.5}
+.stats{display:flex;gap:0;margin-top:26px;border:1px solid var(--ink);background:var(--card)}
+.stat{flex:1;padding:14px 18px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat .v{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em}
+.stat .v small{font-size:14px;color:var(--muted)}
+.stat .k{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.08em}
+.stat.hot .v{color:var(--gap)} .stat.cool .v{color:var(--ok)}
+
+/* ---------- controles ---------- */
+.controls{display:flex;gap:10px;align-items:center;padding:18px 0;flex-wrap:wrap}
+.search{flex:1;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:inherit;font-size:14px}
+.search:focus{outline:2px solid var(--ar);outline-offset:1px}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1 1 100%;padding:2px 0}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;user-select:none;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.chip.off{opacity:.35;text-decoration:line-through}
+
+/* ---------- lista ---------- */
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--ink)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.thumb{width:96px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;flex:0 0 auto}
+.prod-name{font-weight:800;font-size:20px;letter-spacing:-.015em;line-height:1.15}
+.prod-cat{font-size:13px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.prod-cat b{color:var(--ar);font-weight:600}
+.badge{font-family:var(--mono);font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.badge .flg{width:15px;height:11px;flex:0 0 auto}
+.badge.hot{background:#F6DFD8;color:var(--gap)}
+.badge.cool{background:#DDEDE0;color:var(--ok)}
+.badge.flat{background:var(--chip);color:var(--muted)}
+
+/* fila de precios */
+.price-row{display:flex;align-items:center;gap:18px;margin-top:14px}
+.ar-block{min-width:132px}
+.ar-block .tag{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em}
+.ar-block .price{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--ar);letter-spacing:-.03em;line-height:1.1}
+.ar-block .local{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+
+/* barra gap */
+.gapwrap{flex:1;position:relative;height:34px}
+.gaptrack{position:absolute;left:0;right:0;top:14px;height:6px;background:var(--chip);border-radius:3px}
+.gapfill{position:absolute;top:14px;height:6px;border-radius:3px;background:var(--ok)}
+.gapover{position:absolute;top:14px;height:6px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(-45deg,var(--gap),var(--gap) 4px,#E8896F 4px,#E8896F 8px)}
+.gaptick{position:absolute;top:8px;width:2px;height:18px;background:var(--ink)}
+.gaptick::after{content:attr(data-l);position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
+.tickflag{position:absolute;top:26px;width:16px;height:12px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.flg{width:20px;height:15px;object-fit:cover;border-radius:2px;vertical-align:-2px;box-shadow:0 0 0 1px var(--line)}
+.ext-block{min-width:150px;text-align:right}
+.etag{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em}
+.eprice{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--ink);letter-spacing:-.03em;line-height:1.1}
+.elocal{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+.ext-tag b{color:var(--ink)}
+
+/* expand detail */
+.detail{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.card.open .detail{display:block}
+/* ---------- análisis fiscal ---------- */
+.fiscal{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fiscal h4{font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.fiscal-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.margen-big{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--gap);letter-spacing:-.02em;line-height:1}
+.margen-big small{display:block;font-size:10px;color:var(--muted);font-weight:400;letter-spacing:.08em;margin-top:3px}
+.fiscal-res{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.fiscal-res b{color:var(--ink)}
+.fiscal-res .mg b{color:var(--gap)}
+.compbar{flex:1;min-width:260px}
+.compbar .seg{display:flex;height:22px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.compbar .seg div{height:100%}
+.complegend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.complegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.metodo{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.55;border-top:1px dashed var(--line);padding-top:10px}
+.metodo b{color:var(--ink)}
+.detail-grid{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-family:var(--mono);font-size:12px;background:var(--paper)}
+.pill .fl{font-size:14px}
+.pill.min{border-color:var(--ok);background:#E9F4EC}
+.pill.ar{border-color:var(--ar);background:#E4EEF8;font-weight:600}
+.pill .loc{color:var(--muted);font-size:10px}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:26px;font-family:var(--mono)}
+.pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
+
+.btn-scan{background:var(--ar);color:#fff;border:none;border-radius:8px;padding:10px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn-scan:hover{filter:brightness(1.1)}
+#scanner{background:#111;border-radius:12px;padding:14px;margin:0 0 14px}
+.scan-head{display:flex;justify-content:space-between;align-items:center;color:#ddd;font-size:13px;margin-bottom:10px}
+.scan-head button{background:none;border:1px solid #555;color:#ccc;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px}
+#reader{width:100%;max-width:520px;margin:0 auto;min-height:280px;background:#000;border-radius:8px;overflow:hidden}
+#scan-result .scan-card{border-color:var(--ar);box-shadow:0 0 0 2px var(--ar)}
+.verdict{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 14px;border-radius:10px;font-weight:700;font-size:15px}
+.verdict.carro{background:#F6DFD8;color:var(--gap)}
+.verdict.barato{background:#DDEDE0;color:var(--ok)}
+.verdict .vsub{font-weight:400;font-size:12px;opacity:.8}
+.pager .count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.btn-more{background:var(--ink);color:var(--paper);border:none;border-radius:8px;padding:11px 22px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.btn-more:hover{background:var(--ar)}
+.btn-more:disabled{opacity:.35;cursor:default}
+.btn-all{background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:11px 22px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.btn-all:hover{background:var(--ink);color:var(--paper)}
+@media(max-width:720px){
+.controls{flex-direction:column;align-items:stretch;gap:8px;padding:14px 0}
+.controls .search,.controls select{width:100%;padding:12px 14px;font-size:15px}
+.controls .btn-scan{width:100%;padding:13px;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr}
+.stat{border-right:none;border-bottom:1px solid var(--line);padding:12px 14px}
+.stat .v{font-size:22px}
+.card{padding:12px 14px}
+.card-head{flex-wrap:wrap;gap:8px}
+.thumb{width:64px;height:64px;border-radius:10px}
+.prod-name{font-size:16px}
+.prod-cat{font-size:11.5px}
+.price-row{gap:10px;margin-top:10px}
+.ar-block,.ext-block{min-width:0;flex:1}
+.ar-block .price,.eprice{font-size:21px}
+.ar-block .tag,.etag{font-size:9px}
+.badge{font-size:10.5px;padding:3px 8px}
+.gaptick::after{font-size:9.5px;top:-16px}
+.tickflag{width:13px;height:10px}
+.fiscal{padding:12px}
+.margen-big{font-size:24px}
+.pill{font-size:11px;padding:6px 9px}
+.pager{flex-wrap:wrap;gap:10px}
+.hint{font-size:11px}
+h1{font-size:30px}
+.head-sub{font-size:13.5px}
+.kicker{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand"><img class="logo" src="decarisimo_transparente.png" alt="Decarisimo"></div>
+  <div class="kicker">Decathlon · comparación de precios · USD</div>
+  <h1>¿Cuánto más paga<br><em>Argentina</em> que el mundo?</h1>
+  <p class="head-sub">1.411 productos comparables en 15 países. La barra muestra el precio argentino contra el exterior más barato: el tramo rayado es el sobreprecio. · <a href="catalogo_ar.html" style="color:var(--ar);font-weight:600">Ver catálogo completo de Argentina (4.000 productos) →</a></p>
+  <div class="stats">
+    <div class="stat"><div class="v">1.411</div><div class="k">productos comparables</div></div>
+    <div class="stat hot"><div class="v">+110<small>%</small></div><div class="k">diferencial promedio</div></div>
+    <div class="stat"><div class="v">99,7<small>%</small></div><div class="k">AR más caro que el exterior</div></div>
+    <div class="stat cool"><div class="v">42</div><div class="k">productos donde AR gana</div></div>
+  </div>
+</header>
+
+<div class="controls">
+  <input class="search" id="q" placeholder="Buscar producto, categoría o modelo…">
+  <select id="rango">
+    <option value="todo">Toda diferencia</option>
+    <option value="gt100">Más de +100%</option>
+    <option value="r50_100">+50% a +100%</option>
+    <option value="r20_50">+20% a +50%</option>
+    <option value="lt20">Menos de +20%</option>
+    <option value="armin">AR más barato</option>
+  </select>
+  <select id="sort">
+    <option value="none" selected>Orden sorpresa</option>
+    <option value="dif">Mayor sobreprecio</option>
+    <option value="difasc">Menor sobreprecio</option>
+    <option value="ar">Precio AR más alto</option>
+    <option value="name">Nombre A→Z</option>
+  </select>
+  <button class="btn-scan" onclick="startScan()">📷 Escanear etiqueta</button>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div id="scanner" style="display:none">
+  <div class="scan-head"><b>Apuntá al código de barras de la etiqueta</b>
+    <button onclick="stopScan()">✕ cerrar</button></div>
+  <div id="reader"></div>
+  <div style="margin-top:10px;display:flex;gap:8px;justify-content:center">
+    <button onclick="captureAndDecode()" style="flex:1;padding:10px;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer">📸 Capturar frame</button>
+    <label style="flex:1;padding:10px;background:#444;color:#fff;border:none;border-radius:6px;cursor:pointer;text-align:center;display:block">
+      📁 Subir foto
+      <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(event)">
+    </label>
+  </div>
+</div>
+<div id="scan-result"></div>
+
+<div class="list" id="list"></div>
+<div class="pager">
+  <span class="count" id="count"></span>
+  <button class="btn-more" id="more" onclick="verMas()">Ver más</button>
+  <button class="btn-all" id="all" onclick="verTodos()">Ver toda la lista</button>
+</div>
+<p class="hint">click en un producto para ver precios por país y análisis fiscal · precios públicos · solo informativo · <a href="catalogo_ar.html" style="color:var(--ar)">catálogo completo AR →</a></p>
+</div>
+
+<script>
+const FC={AR:'ar',BR:'br',CL:'cl',ES:'es',FR:'fr',DE:'de',BE:'be',AT:'at',SK:'sk',CH:'ch',IT:'it',PT:'pt',UK:'gb',IE:'ie',NL:'nl'};
+const FLAGS={AR:"AR",BR:"BR",CL:"CL",ES:"ES",FR:"FR",DE:"DE",BE:"BE",AT:"AT",SK:"SK",CH:"CH",IT:"IT",PT:"PT",UK:"UK",IE:"IE",NL:"NL"};
+const fl=p=>`<img class="flg" src="https://flagcdn.com/w20/${FC[p]}.png" alt="${p}" title="${p}">`;
+const Paises=Object.keys(FLAGS);
+const FOTOS={
+"8388696":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_0d4fa260-11ee-484f-859d-bfe8efead754.jpg?v=1793252735",
+"8388695":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_12996923-6c21-4072-96e0-237c59fffaaa.jpg?v=1793251596",
+"8987886":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_67103cb4-aafa-4abe-b7a1-8dbbe667ec4a.jpg?v=1794462749",
+"8590422":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_30395a8d-bbf3-4663-8095-a83503cb4e11.jpg?v=1793426089",
+"8383702":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_0f710be9-0aca-4741-b870-b828f78738b2.jpg?v=1793252459",
+"8374507":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_575c6b0a-9f93-47f4-8512-0155b1934150.jpg?v=1793252038",
+"8920665":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_85ed3d4b-c324-4049-9714-025d1a7411b7.jpg?v=1793252824",
+"8547142":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_a4fb4749-c944-44a1-a19a-9ea39a6fccec.jpg?v=1793254332",
+"8336573":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_cc291abe-ed09-4641-9e45-0735163e2848.jpg?v=1793251717",
+"8927004":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_446af1ab-7d92-4824-bba7-3b49ed562122.jpg?v=1795153139",
+"8914337":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_0b416d22-4a58-4bc0-b8f0-84d9a16684f2.jpg?v=1795068667",
+"8892054":"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_ceacbc72-9c97-48b2-9966-a0e994b365cc.jpg?v=1795067349"};
+const DATA=[
+ {m:"8675977",n:"CHAQUETA NAVEGACIÓN MUJER 100 IMPERMEABLE",c:"Chaqueta · modelo 8675977 · 6 variantes AR",dif:225.9,armin:0,fob:14.97,p:{"AR": 71.43, "ES": 21.92, "BR": 50.98, "CL": 31.94},l:{"AR": "$114,900.00 ARS", "ES": "€19.99 EUR", "BR": "R$299.99 BRL", "CL": "$CL33,000.00 CLP"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_807517ec-fed9-44ee-9789-bd21f43d8705.jpg?v=1793251994"},
+ {m:"8787650",n:"BOMBÍN DE PIE BICICLETA 900 HP",c:"Bomba de pie · modelo 8787650 · 1 variantes AR",dif:193.5,armin:0,fob:18.61,p:{"AR": 83.49, "AT": 38.36, "SK": 28.45, "BR": 50.98},l:{"AR": "$134,300.00 ARS", "AT": "€34.99 EUR", "SK": "€25.95 EUR", "BR": "R$299.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_1078052d-616c-4ed5-b30d-b769c9c363d5.jpg?v=1793253130"},
+ {m:"8919355",n:"PLATO PLÁSTICO Ø19 CM",c:"Plato · modelo 8919355 · 1 variantes AR",dif:187.4,armin:0,fob:1.27,p:{"AR": 6.15, "ES": 2.18, "AT": 2.4, "SK": 2.14, "BR": 3.4, "CL": 2.9},l:{"AR": "$9,900.00 ARS", "ES": "€1.99 EUR", "AT": "€2.19 EUR", "SK": "€1.95 EUR", "BR": "R$19.99 BRL", "CL": "$CL3,000.00 CLP"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_72a1ab9f-5a0d-45c6-a6f3-0a504c1ebd4f.jpg?v=1795155395"},
+ {m:"8343744",n:"Remera Térmica de Esquí BL 100 Niños",c:"Prenda interior de arriba · modelo 8343744 · 6 variantes AR",dif:185.2,armin:0,fob:2.99,p:{"AR": 15.6, "ES": 6.57, "FR": 5.47, "CL": 5.81},l:{"AR": "$25,100.00 ARS", "ES": "€5.99 EUR", "FR": "€4.99 EUR", "CL": "$CL6,000.00 CLP"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_6002df2b-2c6d-4395-b2f0-e8a97ff9da26.jpg?v=1793253025"},
+ {m:"8615607",n:"CALCETINES BICICLETA 900",c:"Calcetines · modelo 8615607 · 3 variantes AR",dif:103.4,armin:0,fob:5.0,p:{"AR": 24.18, "BR": 11.89},l:{"AR": "$38,900.00 ARS", "BR": "R$69.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_f3f03b67-44e0-4430-bc07-11091eea61d3.jpg?v=1793252810"},
+ {m:"8941378",n:"RODILLERA SUJECIÓN DERECHA O IZQUIERDA NIVEL 2",c:"Rodillera de sujeción · modelo 8941378 · 4 variantes AR",dif:103.0,armin:0,fob:12.85,p:{"AR": 62.1, "BR": 30.59},l:{"AR": "$99,900.00 ARS", "BR": "R$179.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_fbeaf101-b444-4854-be59-9cf6e224ecef.jpg?v=1793253591"},
+ {m:"8998223",n:"SOMBRERO DE SENDERISMO MUJER HIKE 500",c:"Sombrero · modelo 8998223 · 2 variantes AR",dif:102.9,armin:0,fob:6.42,p:{"AR": 31.02, "BR": 15.29},l:{"AR": "$49,900.00 ARS", "BR": "R$89.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_6ff80601-81db-418e-aff6-29cb460bff3c.jpg?v=1793253558"},
+ {m:"8646585",n:"CHAQUETA SENDERISMO MUJER MT500 -10 °C",c:"Plumífero · modelo 8646585 · 5 variantes AR",dif:102.7,armin:0,fob:49.91,p:{"AR": 241.14, "BR": 118.96},l:{"AR": "$387,900.00 ARS", "BR": "R$699.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_25251cd3-2f12-41a0-85ae-96d2955f4b89.jpg?v=1793252292"},
+ {m:"8976484",n:"MÁSCARA SUPERFICIE EASYBREATH+ VÁLVULA ACÚSTICA",c:"Máscara de submarinismo · modelo 8976484 · 2 variantes AR",dif:36.4,armin:0,fob:18.61,p:{"AR": 69.56, "BR": 50.98},l:{"AR": "$111,900.00 ARS", "BR": "R$299.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_13617d45-63e1-4495-9108-aab63e9be944.jpg?v=1793253009"},
+ {m:"8788600",n:"MAT FITNESS 900 NEGRO RESISTENTE 170 CM × 58 CM × 10 MM",c:"Alfombra ; colchoneta · modelo 8788600 · 1 variantes AR",dif:36.4,armin:0,fob:18.61,p:{"AR": 69.56, "BR": 50.98},l:{"AR": "$111,900.00 ARS", "BR": "R$299.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_45f9a4f3-f450-452e-bf54-21a3ae4d95a8.jpg?v=1793253946"},
+ {m:"8937390",n:"Top Deportivo Mujer Sujeción Liviana",c:"Top · modelo 8937390 · 5 variantes AR",dif:36.2,armin:0,fob:2.48,p:{"AR": 9.26, "BR": 6.8},l:{"AR": "$14,900.00 ARS", "BR": "R$39.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_51869119-9fb6-47be-906b-ee3ed251466a.jpg?v=1793251776"},
+ {m:"8945024",n:"JOCKEY DE RUNNING ADULTO KIPRUN 5 PIEZAS",c:"Gorra · modelo 8945024 · 1 variantes AR",dif:35.7,armin:0,fob:6.2,p:{"AR": 23.06, "BR": 16.99},l:{"AR": "$37,100.00 ARS", "BR": "R$99.99 BRL"},foto:"https://cdn.shopify.com/s/files/1/0779/9635/9920/files/pic_e71b78cb-42b9-41d8-a14b-57feeb0b77ff.jpg?v=1793254489"}
+];
+
+const off=new Set();
+const fmt=v=>'U$D '+v.toFixed(2);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+shuffle(DATA); // cada carga muestra productos distintos
+const FMT0=v=>'U$D '+v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let visibles=50;
+
+/* Análisis fiscal AR — MISMO modelo que calc_importacion.html (inscripto).
+   Defaults: flete 10%, DIE 20%, TE 2.5%, IVA 21%, IVA adic. 20%, Gan. 6%,
+   IIBB 3%, TNA 45%, recupero créditos 90% (IVA 90d / Gan 270d / IIBB 75d),
+   gastos US$700/1000u. Margen = residual que iguala el retail real. */
+function analisis(d){
+  let fob=d.fob||0;
+  if(!fob){const ch=extCheapest(d);fob=ch?ch.v/1.5:0} // proxy: retail exterior / 1.5
+  const ar=d.p.AR||0;
+  const fleteUsd=fob*0.10, cif=fob+fleteUsd;
+  const trib=cif*(0.20+0.025), b1=cif+trib;
+  const iv=b1*0.21, ivd=b1*0.20, ga=b1*0.06, ib=b1*0.03;
+  const recTot=iv+ivd+ga+ib;
+  const tna=0.45/365;
+  const fin=tna*((iv+ivd)*90+ga*270+ib*75), noRec=recTot*0.10;
+  const total=b1+fin+noRec, gf=700/1000;
+  const costoUnit=total+gf;
+  const margenEff=ar>0?ar/costoUnit-1:0;
+  const margenUsd=costoUnit*margenEff;
+  const segs=[
+    ['FOB/base',fob,'#5b8def'],['Flete+seguro',fleteUsd,'#38b6a0'],
+    ['Der. importación',cif*0.20,'#e0a13c'],['Tasa estadística',cif*0.025,'#c97b4a'],
+    ['Costo financ. créditos',fin,'#e07b39'],['Crédito no recuperado',noRec,'#b03060'],
+    ['Gastos fijos/unit',gf,'#555f7d'],['Margen local',margenUsd,'#ffd479']];
+  return {segs,margenEff,margenUsd,costoUnit,ar};
+}
+function fiscalHTML(d){
+  const a=analisis(d); if(!a||!a.ar||(!d.fob&&!extCheapest(d))) return '';
+  const fobTag=d.fob?'':' <span style="color:var(--muted);font-weight:400">(FOB estimado)</span>';
+  const tot=a.ar||1;
+  const bar=a.segs.map(s=>`<div style="width:${Math.max(0.4,s[1]/tot*100)}%;background:${s[2]}"></div>`).join('');
+  const leg=a.segs.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} ${FMT0(s[1])} · ${(s[1]/tot*100).toFixed(1)}%</span>`).join('');
+  const pct=i=>(a.segs[i][1]/tot*100);
+  const impCost=pct(1)+pct(2)+pct(3)+pct(4)+pct(5); // flete + todos los tributos
+  const resumen=`<div class="fiscal-res">
+    <span><b>FOB</b> ${pct(0).toFixed(0)}%</span>
+    <span><b>Flete e impuestos</b> ${impCost.toFixed(0)}%</span>
+    <span><b>Gastos</b> ${pct(6).toFixed(1)}%</span>
+    <span class="mg"><b>Margen</b> ${pct(7).toFixed(0)}%</span>
+  </div>`;
+  return `<div class="fiscal">
+    <h4>Análisis fiscal — Argentina (importador inscripto)${fobTag}</h4>
+    <div class="fiscal-top">
+      <div class="margen-big">+${(a.margenEff*100).toFixed(0)}%<small>margen comercial · ${FMT0(a.margenUsd)}</small></div>
+      <div class="compbar">
+        ${resumen}
+        <div class="seg">${bar}</div>
+        <div class="complegend">${leg}</div>
+      </div>
+    </div>
+    <div class="metodo"><b>Cómo se calcula:</b> el precio argentino se descompone en dos partes — <b>cuánto cuesta traer el producto</b> y <b>cuánto se queda el comercio</b>. El costo incluye el precio de fábrica estimado (FOB), el flete, los impuestos de importación (20% + 2.5%) y los gastos de cada operación. Como Decathlon es <b>importador inscripto</b>, el IVA y las percepciones no son un costo real: se recuperan como crédito fiscal, aunque hay que financiarlos mientras tanto (costo al 45% anual) y un 10% no se recupera. El <b>margen comercial</b> es lo que sobra: la diferencia entre el precio de venta real y todo ese costo, expresada como porcentaje del costo. Por eso el precio estimado siempre coincide con el precio real publicado.</div>
+  </div>`;
+}
+
+function extCheapest(d){
+  let best=null,bp=1e18;
+  for(const k in d.p){if(k==='AR')continue;if(d.p[k]<bp){bp=d.p[k];best=k}}
+  return best?{k:best,v:bp}:null;
+}
+function render(){
+  const q=document.getElementById('q').value.toLowerCase().trim();
+  const sort=document.getElementById('sort').value;
+  const rango=document.getElementById('rango').value;
+  let rows=DATA.filter(d=>!off.size||Paises.some(p=>d.p[p]!==undefined&&!off.has(p)));
+  // buscador: separar en palabras, todas deben estar presentes, ignorar acentos y plurales basicos, buscar en nombre/categoria/modelo/sku/ean
+  if(q){
+    const terms=q.split(/\s+/).filter(t=>t.length>0);
+    const norm=str=>str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const stem=w=>{const s=norm(w); return s.endsWith('s')?s.slice(0,-1):s}; // plural simple -> singular
+    rows=rows.filter(d=>{
+      const texto=norm(d.n+' '+d.c+' '+(d.m||'')+' '+(d.ean||'')+' '+(d.skus||[]).join(' '));
+      return terms.every(t=>texto.includes(stem(t))||texto.includes(norm(t)));
+    });
+  }
+  if(rango==='gt100')rows=rows.filter(d=>d.dif>100);
+  else if(rango==='r50_100')rows=rows.filter(d=>d.dif>=50&&d.dif<=100);
+  else if(rango==='r20_50')rows=rows.filter(d=>d.dif>=20&&d.dif<50);
+  else if(rango==='lt20')rows=rows.filter(d=>d.dif<20&&!d.armin);
+  else if(rango==='armin')rows=rows.filter(d=>d.armin);
+  if(sort!=='none') rows.sort((a,b)=>sort==='name'?a.n.localeCompare(b.n):sort==='ar'?b.p.AR-a.p.AR:sort==='difasc'?a.dif-b.dif:b.dif-a.dif);
+  const total=rows.length, vista=rows.slice(0,visibles);
+  document.getElementById('count').textContent=`mostrando ${Math.min(visibles,total)} de ${total}`;
+  document.getElementById('more').disabled=visibles>=total;
+  document.getElementById('list').innerHTML=vista.map((d,i)=>{
+    const ch=extCheapest(d);
+    const ar=d.p.AR, max=Math.max(ar,ch?ch.v:0)*1.02;
+    const pos=v=>Math.min(100,v/max*100);
+    const over=ch&&ar>ch.v;
+    const badge=ch?(ar<=ch.v?'AR más barato':over?`+${d.dif.toFixed(0)}% vs ${fl(ch.k)}${ch.k}`:`AR −${Math.abs(d.dif).toFixed(0)}%`):'solo AR';
+    const bc=ch?(over?'hot':'cool'):'flat';
+    const pills=Paises.filter(p=>d.p[p]!==undefined).sort((a,b)=>d.p[a]-d.p[b]).map(p=>{
+      const cls=p==='AR'?'ar':(ch&&p===ch.k?'min':'');
+      return `<span class="pill ${cls}"><span class="fl">${fl(p)}</span><span>${p} ${fmt(d.p[p])}${d.l&&d.l[p]?`<br><span style="font-size:9px;color:var(--muted)">${d.l[p]}</span>`:''}</span></span>`;
+    }).join('');
+    const foto=d.foto;
+    return `<div class="card" data-i="${i}" onclick="this.classList.toggle('open')">
+      <div class="card-head">
+        ${foto?`<img class="thumb" src="${foto}" loading="lazy" onerror="this.style.display='none'">`:''}
+        <div>
+          <div class="prod-name">${d.n}</div>
+          <div class="prod-cat">${d.c} · <b>${Object.keys(d.p).length} países con precio</b></div>
+        </div>
+        <span class="badge ${bc}">${badge}</span>
+      </div>
+      <div class="price-row">
+        <div class="ar-block"><div class="tag">${fl('AR')} ARGENTINA</div><div class="price">${fmt(ar)}</div><div class="local">${(d.l&&d.l.AR)||''}</div></div>
+        <div class="gapwrap">
+          <div class="gaptrack"></div>
+          ${over?`<div class="gapfill" style="left:0;width:${pos(ch.v)}%"></div><div class="gapover" style="left:${pos(ch.v)}%;width:${pos(ar)-pos(ch.v)}%"></div>`:`<div class="gapfill" style="left:0;width:${pos(ar)}%;background:var(--ok)"></div>`}
+          ${ch?`<div class="gaptick" style="left:${pos(ch.v)}%" data-l="${ch.k} ${fmt(ch.v)}"></div><img class="tickflag" style="left:calc(${pos(ch.v)}% - 10px)" src="https://flagcdn.com/w20/${FC[ch.k]}.png" alt="${ch.k}">`:''}
+        </div>
+        <div class="ext-block">${ch?(ar<=ch.v?`<div class="etag">${fl('AR')} ARGENTINA</div><div class="eprice">${fmt(ar)}</div><div class="elocal">${(d.l&&d.l.AR)||''}</div>`:`<div class="etag">${fl(ch.k)} ${ch.k}</div><div class="eprice">${fmt(ch.v)}</div><div class="elocal">${(d.l&&d.l[ch.k])||''}</div>`):'<div class="etag">—</div><div class="eprice" style="font-size:14px;color:var(--muted)">sin comparación</div><div class="elocal"></div>'}</div>
+      </div>
+      <div class="detail"><div class="detail-grid">${pills}</div>${fiscalHTML(d)}</div>
+    </div>`;
+  }).join('')||'<p style="padding:30px;text-align:center;color:var(--muted)">Sin resultados</p>';
+}
+
+/* ---------- escaner de etiqueta (EAN/SKU/GTIN-14) - nativo + BarcodeDetector ---------- */
+let qr=null, scanLock=false, scanLoop=null, barcodeDetector=null;
+const scannerState={isScanning:false,lastScannedCode:null,lastScannedAt:0,cameras:[],selectedCameraId:null,html5QrCode:null};
+async function initBarcodeDetector(){
+  if(!('BarcodeDetector' in window)) return null;
+  try{
+    barcodeDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
+    return barcodeDetector;
+  }catch(e){return null}
+}
+function normalizeCode(raw){
+  let code=String(raw).replace(/\D/g,'');
+  if(code.length>=14) code=code.slice(0,14);
+  if(code.length===14 && code.startsWith('0')) code=code.slice(1);
+  return code;
+}
+async function decodeWithBarcodeDetector(source){
+  if(!barcodeDetector) return null;
+  try{
+    const results=await barcodeDetector.detect(source);
+    if(results&&results.length>0&&results[0].rawValue) return normalizeCode(results[0].rawValue);
+  }catch(e){}
+  return null;
+}
+async function tryDecode(canvas){
+  // Para captura manual, intentamos BarcodeDetector si está disponible
+  const bd=await decodeWithBarcodeDetector(canvas);
+  if(bd) return bd;
+  return null;
+}
+async function detectionLoop(){
+  if(!qr||!scannerState.isScanning) return;
+  try{
+    const canvas=await qr.getCaptureCanvas();
+    if(canvas){
+      const code=await tryDecode(canvas);
+      if(code&&code.length>=6) onDecoded(code);
+    }
+  }catch(e){}
+  if(scannerState.isScanning) scanLoop=requestAnimationFrame(detectionLoop);
+}
+function eanIndex(){
+  if(!window._ean){window._ean={};DATA.forEach(d=>{
+    const codes=[d.ean,...(d.skus||[])].filter(Boolean);
+    codes.forEach(c=>{const k=String(c).replace(/\D/g,'');if(k.length>=6)window._ean[k]=d});
+  })}
+  return window._ean;
+}
+async function startScan(){
+  const box=document.getElementById('scanner');
+  box.style.display='block'; box.scrollIntoView({behavior:'smooth'});
+  if(!window.Html5Qrcode){alert('No se pudo cargar el motor de escaneo (sin internet)');return}
+  await initBarcodeDetector();
+  if(!qr) qr=new Html5Qrcode('reader',{verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true},formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.QR_CODE]});
+  try{
+    await qr.start({facingMode:'environment'},{fps:20},onDecoded,()=>{});
+  }catch(e){
+    try{ await qr.start({facingMode:'user'},{fps:15},onDecoded,()=>{}); }
+    catch(e2){ box.innerHTML='<p style="color:#f88;padding:20px;text-align:center">No se pudo abrir la cámara: '+e2.message+'</p>'; }
+  }
+  scannerState.isScanning=true;
+  detectionLoop();
+}
+function stopScan(){
+  scannerState.isScanning=false;
+  if(scanLoop) cancelAnimationFrame(scanLoop);
+  if(qr) qr.stop().catch(()=>{});
+  document.getElementById('scanner').style.display='none';
+}
+function onDecoded(t){
+  const code=normalizeCode(t);
+  // log visible en pantalla para debug
+  const debugDiv=document.getElementById('scan-debug')||(()=>{const d=document.createElement('div');d.id='scan-debug';d.style.cssText='position:fixed;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.85);color:#0f0;padding:10px;font-family:monospace;font-size:11px;z-index:9999;border-radius:8px';document.body.appendChild(d);return d})();
+  debugDiv.innerHTML='Codigo leido: '+t+'<br>Normalizado: '+code;
+  if(scanLock||code.length<6) return; scanLock=true;
+  stopScan();
+  const d=eanIndex()[code];
+  debugDiv.innerHTML+='<br>Busqueda: '+code+' -> '+(d?'ENCONTRADO':'no encontrado');
+  setTimeout(()=>{scanLock=false},2500);
+  if(d) showScanResult(d,code); else showScanNotFound(code);
+}
+async function captureAndDecode(){
+  if(!qr) return;
+  scannerState.isScanning=false;
+  if(scanLoop) cancelAnimationFrame(scanLoop);
+  try{
+    const canvas=await qr.getCaptureCanvas();
+    if(canvas){
+      const code=await tryDecode(canvas);
+      if(code&&code.length>=6) onDecoded(code);
+      else{ scannerState.isScanning=true; detectionLoop(); alert('No se detectó ningún código en la imagen capturada'); }
+    }else{ scannerState.isScanning=true; detectionLoop(); alert('No se pudo capturar el frame'); }
+  }catch(e){
+    scannerState.isScanning=true; detectionLoop();
+    alert('Error al capturar: '+e.message+'\n\nHtml5Qrcode: '+(window.Html5Qrcode?'OK':'NO CARGADO')+'\nBarcodeDetector: '+('BarcodeDetector' in window?'OK':'NO DISPONIBLE'));
+  }
+}
+function handleFileUpload(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=async(e=>{
+    const img=new Image();
+    img.onload=async()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=img.width; canvas.height=img.height;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0);
+      const code=await tryDecode(canvas);
+      if(code&&code.length>=6) onDecoded(code);
+      else alert('No se detectó ningún código en la imagen');
+    };
+    img.src=e.target.result;
+  });
+  reader.readAsDataURL(file);
+}
+function showScanNotFound(code){
+  document.getElementById('scan-result').innerHTML=
+   '<div class="card scan-card"><div class="verdict carro">Producto no encontrado</div><p style="color:var(--muted);font-size:13px">El código <b>'+code+'</b> no está en la base Decathlon relevada. Probá con la búsqueda manual.</p></div>';
+  document.getElementById('scan-result').scrollIntoView({behavior:'smooth'});
+}
+function verdict(d){
+  const ch=extCheapest(d); if(!ch) return null;
+  if(d.p.AR<=ch.v) return {cls:'barato',big:'ESTÁ BARATO',sub:'Argentina es el precio más bajo de los relevados'};
+  const over=(d.p.AR/ch.v-1)*100;
+  return {cls:'carro',big:'ESTÁ CARO',sub:'+'+over.toFixed(0)+'% vs '+ch.k+' ('+fmt(ch.v)+')'};
+}
+function showScanResult(d,code){
+  const ch=extCheapest(d), v=verdict(d);
+  const ar=d.p.AR, max=Math.max(ar,ch?ch.v:0)*1.02, pos=x=>Math.min(100,x/max*100);
+  const over=ch&&ar>ch.v;
+  const pills=Paises.filter(p=>d.p[p]!==undefined).sort((a,b)=>d.p[a]-d.p[b]).map(p=>{
+    const cls=p==='AR'?'ar':(ch&&p===ch.k?'min':'');
+    return '<span class="pill '+cls+'"><span class="fl">'+fl(p)+'</span><span>'+p+' '+fmt(d.p[p])+(d.l&&d.l[p]?'<br><span style="font-size:9px;color:var(--muted)">'+d.l[p]+'</span>':'')+'</span></span>';
+  }).join('');
+  const gap=(ch?(over?'<div class="gapfill" style="left:0;width:'+pos(ch.v)+'%"></div><div class="gapover" style="left:'+pos(ch.v)+'%;width:'+(pos(ar)-pos(ch.v))+'%"></div>':'<div class="gapfill" style="left:0;width:'+pos(ar)+'%;background:var(--ok)"></div>'):'')+
+    (ch?'<div class="gaptick" style="left:'+pos(ch.v)+'%" data-l="'+ch.k+' '+fmt(ch.v)+'"></div><img class="tickflag" style="left:calc('+pos(ch.v)+'% - 10px)" src="https://flagcdn.com/w20/'+FC[ch.k]+'.png" alt="'+ch.k+'">':'');
+  const vj=v?'<div class="verdict '+v.cls+'"><span>'+v.big+'</span><span class="vsub">'+v.sub+'</span></div>':'';
+  document.getElementById('scan-result').innerHTML=
+   '<div class="card scan-card"><div class="card-head">'+
+   (d.foto?'<img class="thumb" src="'+d.foto+'" onerror="this.style.display=\'none\'">':'')+
+   '<div><div class="prod-name">'+d.n+'</div><div class="prod-cat">'+d.c+' · EAN '+code+'</div></div>'+
+   '<span class="badge '+(over?'hot':'cool')+'">'+(ch?(over?'+'+d.dif.toFixed(0)+'% vs '+ch.k:'AR más barato'):'solo AR')+'</span></div>'+
+   vj+
+   '<div class="price-row"><div class="ar-block"><div class="tag">'+fl('AR')+' ARGENTINA</div><div class="price">'+fmt(ar)+'</div><div class="local">'+((d.l&&d.l.AR)||'')+'</div></div>'+
+   '<div class="gapwrap"><div class="gaptrack"></div>'+gap+'</div>'+
+   '<div class="ext-block">'+(ch?(ar<=ch.v?'<div class="etag">'+fl('AR')+' ARGENTINA</div><div class="eprice">'+fmt(ar)+'</div><div class="elocal">'+((d.l&&d.l.AR)||'')+'</div>':'<div class="etag">'+fl(ch.k)+' '+ch.k+'</div><div class="eprice">'+fmt(ch.v)+'</div><div class="elocal">'+((d.l&&d.l[ch.k])||'')+'</div>'):'<div class="etag">—</div>')+'</div></div>'+
+   '<div class="detail" style="display:block"><div class="detail-grid">'+pills+'</div>'+fiscalHTML(d)+'</div></div>';
+  document.getElementById('scan-result').scrollIntoView({behavior:'smooth'});
+}
+
+function verMas(){visibles+=50;render();}
+function verTodos(){visibles=1e9;render();}
+document.getElementById('chips').innerHTML=Paises.map(p=>
+  `<span class="chip" data-f="${p}" onclick="this.classList.toggle('off');off.has('${p}')?off.delete('${p}'):off.add('${p}');render()">${fl(p)} ${p}</span>`).join('');
+document.getElementById('q').addEventListener('input',()=>{visibles=50;render();});
+document.getElementById('sort').addEventListener('change',e=>{if(e.target.value==='none')shuffle(DATA);visibles=50;render();});
+document.getElementById('rango').addEventListener('change',()=>{visibles=50;render();});
+const qp=new URLSearchParams(location.search).get('q');
+if(qp){document.getElementById('q').value=qp;}
+render();
+</script>
+</body>
+</html>
