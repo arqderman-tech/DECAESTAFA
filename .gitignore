@@ -7,3 +7,10 @@ __pycache__/
 nul
 mockup_compare.html
 decathlon.db
+.gallega.env
+**/.gallega.env
+
+database.db
+data/
+*.db
+*.zip
