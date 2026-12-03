@@ -311,14 +311,14 @@ function fiscalHTML(d){
 
 function extCheapest(d){
   let best=null,bp=1e18;
-  for(const k in d.p){if(k==='AR')continue;if(d.p[k]<bp){bp=d.p[k];best=k}}
+  for(const k in d.p){if(k==='AR'||off.has(k))continue;if(d.p[k]<bp){bp=d.p[k];best=k}}
   return best?{k:best,v:bp}:null;
 }
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
   const sort=document.getElementById('sort').value;
   const rango=document.getElementById('rango').value;
-  let rows=DATA.filter(d=>!off.size||Paises.some(p=>d.p[p]!==undefined&&!off.has(p)));
+  let rows=DATA.filter(d=>!off.size||Object.keys(d.p).some(p=>p!=='AR'&&!off.has(p)));
   // buscador: separar en palabras, todas deben estar presentes, ignorar acentos y plurales basicos, buscar en nombre/categoria/modelo/sku/ean
   if(q){
     const terms=q.split(/\s+/).filter(t=>t.length>0);
@@ -345,7 +345,7 @@ function render(){
     const over=ch&&ar>ch.v;
     const badge=ch?(ar<=ch.v?'AR más barato':over?`+${d.dif.toFixed(0)}% vs ${fl(ch.k)}${ch.k}`:`AR −${Math.abs(d.dif).toFixed(0)}%`):'solo AR';
     const bc=ch?(over?'hot':'cool'):'flat';
-    const pills=Paises.filter(p=>d.p[p]!==undefined).sort((a,b)=>d.p[a]-d.p[b]).map(p=>{
+    const pills=Paises.filter(p=>d.p[p]!==undefined&&!off.has(p)).sort((a,b)=>d.p[a]-d.p[b]).map(p=>{
       const cls=p==='AR'?'ar':(ch&&p===ch.k?'min':'');
       return `<span class="pill ${cls}"><span class="fl">${fl(p)}</span><span>${p} ${fmt(d.p[p])}${d.l&&d.l[p]?`<br><span style="font-size:9px;color:var(--muted)">${d.l[p]}</span>`:''}</span></span>`;
     }).join('');
@@ -355,7 +355,7 @@ function render(){
         ${foto?`<img class="thumb" src="${foto}" loading="lazy" onerror="this.style.display='none'">`:''}
         <div>
           <div class="prod-name">${d.n}</div>
-          <div class="prod-cat">${d.c} · <b>${Object.keys(d.p).length} países con precio</b></div>
+          <div class="prod-cat">${d.c} · <b>${Object.keys(d.p).filter(p=>!off.has(p)).length} países con precio</b></div>
         </div>
         <span class="badge ${bc}">${badge}</span>
       </div>
@@ -504,7 +504,7 @@ function showScanResult(d,code){
   const ch=extCheapest(d), v=verdict(d);
   const ar=d.p.AR, max=Math.max(ar,ch?ch.v:0)*1.02, pos=x=>Math.min(100,x/max*100);
   const over=ch&&ar>ch.v;
-  const pills=Paises.filter(p=>d.p[p]!==undefined).sort((a,b)=>d.p[a]-d.p[b]).map(p=>{
+  const pills=Paises.filter(p=>d.p[p]!==undefined&&!off.has(p)).sort((a,b)=>d.p[a]-d.p[b]).map(p=>{
     const cls=p==='AR'?'ar':(ch&&p===ch.k?'min':'');
     return '<span class="pill '+cls+'"><span class="fl">'+fl(p)+'</span><span>'+p+' '+fmt(d.p[p])+(d.l&&d.l[p]?'<br><span style="font-size:9px;color:var(--muted)">'+d.l[p]+'</span>':'')+'</span></span>';
   }).join('');
