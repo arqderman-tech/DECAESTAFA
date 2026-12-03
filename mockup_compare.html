@@ -329,12 +329,13 @@ function render(){
       return terms.every(t=>texto.includes(stem(t))||texto.includes(norm(t)));
     });
   }
-  if(rango==='gt100')rows=rows.filter(d=>d.dif>100);
-  else if(rango==='r50_100')rows=rows.filter(d=>d.dif>=50&&d.dif<=100);
-  else if(rango==='r20_50')rows=rows.filter(d=>d.dif>=20&&d.dif<50);
-  else if(rango==='lt20')rows=rows.filter(d=>d.dif<20&&!d.armin);
+  const difV=d=>{const c=extCheapest(d);return c?(d.p.AR-c.v)/c.v*100:0};
+  if(rango==='gt100')rows=rows.filter(d=>difV(d)>100);
+  else if(rango==='r50_100')rows=rows.filter(d=>{const x=difV(d);return x>=50&&x<=100});
+  else if(rango==='r20_50')rows=rows.filter(d=>{const x=difV(d);return x>=20&&x<50});
+  else if(rango==='lt20')rows=rows.filter(d=>difV(d)<20&&!d.armin);
   else if(rango==='armin')rows=rows.filter(d=>d.armin);
-  if(sort!=='none') rows.sort((a,b)=>sort==='name'?a.n.localeCompare(b.n):sort==='ar'?b.p.AR-a.p.AR:sort==='difasc'?a.dif-b.dif:b.dif-a.dif);
+  if(sort!=='none') rows.sort((a,b)=>sort==='name'?a.n.localeCompare(b.n):sort==='ar'?b.p.AR-a.p.AR:sort==='difasc'?difV(a)-difV(b):difV(b)-difV(a));
   const total=rows.length, vista=rows.slice(0,visibles);
   document.getElementById('count').textContent=`mostrando ${Math.min(visibles,total)} de ${total}`;
   document.getElementById('more').disabled=visibles>=total;
@@ -343,7 +344,8 @@ function render(){
     const ar=d.p.AR, max=Math.max(ar,ch?ch.v:0)*1.02;
     const pos=v=>Math.min(100,v/max*100);
     const over=ch&&ar>ch.v;
-    const badge=ch?(ar<=ch.v?'AR más barato':over?`+${d.dif.toFixed(0)}% vs ${fl(ch.k)}${ch.k}`:`AR −${Math.abs(d.dif).toFixed(0)}%`):'solo AR';
+    const difDyn=ch?(ar-ch.v)/ch.v*100:0;
+    const badge=ch?(ar<=ch.v?'AR más barato':over?`+${difDyn.toFixed(0)}% vs ${fl(ch.k)}${ch.k}`:`AR −${Math.abs(difDyn).toFixed(0)}%`):'solo AR';
     const bc=ch?(over?'hot':'cool'):'flat';
     const pills=Paises.filter(p=>d.p[p]!==undefined&&!off.has(p)).sort((a,b)=>d.p[a]-d.p[b]).map(p=>{
       const cls=p==='AR'?'ar':(ch&&p===ch.k?'min':'');
@@ -515,7 +517,7 @@ function showScanResult(d,code){
    '<div class="card scan-card"><div class="card-head">'+
    (d.foto?'<img class="thumb" src="'+d.foto+'" onerror="this.style.display=\'none\'">':'')+
    '<div><div class="prod-name">'+d.n+'</div><div class="prod-cat">'+d.c+' · EAN '+code+'</div></div>'+
-   '<span class="badge '+(over?'hot':'cool')+'">'+(ch?(over?'+'+d.dif.toFixed(0)+'% vs '+ch.k:'AR más barato'):'solo AR')+'</span></div>'+
+   '<span class="badge '+(over?'hot':'cool')+'">'+(ch?(over?'+'+((ar-ch.v)/ch.v*100).toFixed(0)+'% vs '+ch.k:'AR más barato'):'solo AR')+'</span></div>'+
    vj+
    '<div class="price-row"><div class="ar-block"><div class="tag">'+fl('AR')+' ARGENTINA</div><div class="price">'+fmt(ar)+'</div><div class="local">'+((d.l&&d.l.AR)||'')+'</div></div>'+
    '<div class="gapwrap"><div class="gaptrack"></div>'+gap+'</div>'+
