@@ -1,0 +1,41 @@
+name: Actualizar precios Argentina
+
+on:
+  schedule:
+    # dias 1 y 16 de cada mes (~cada 15 dias), mediodia UTC
+    - cron: '0 12 1,16 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Dependencias
+        run: pip install curl_cffi
+
+      - name: Scraping Argentina + merge precios
+        run: python pipeline_ar_update.py
+
+      - name: Regenerar comparador y catalogo
+        run: |
+          python build_compare.py
+          python gen_compare_v2.py
+          python gen_catalogo_ar.py
+
+      - name: Publicar si hubo cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Actualizacion automatica precios AR ($(date -u +%Y-%m-%d))"
+          git push
