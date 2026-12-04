@@ -27,6 +27,21 @@ for f in BASE.glob('*_fast.json'):
                     comp_codes.add(v)
     except Exception:
         pass
+# fallback: progress files (los *_fast.json completos no siempre estan en el repo)
+if len(comp_codes) < 1000:
+    for f in BASE.glob('*_fast_progress.json'):
+        if f.name.startswith('ar_'):
+            continue
+        try:
+            for info in json.load(open(f, encoding='utf-8')).values():
+                if not info or info.get('error'):
+                    continue
+                for g in [info.get('modelo')] + list(info.get('gtins') or []):
+                    v = re.sub(r'\D', '', str(g or ''))
+                    if len(v) >= 6:
+                        comp_codes.add(v)
+        except Exception:
+            pass
 print('codigos comparables exterior:', len(comp_codes))
 
 def dig(s):
